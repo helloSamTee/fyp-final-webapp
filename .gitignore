@@ -1,0 +1,70 @@
+# === AWS & Serverless ===
+# Exclude AWS SAM local build artifacts and deployment packages
+.aws-sam/
+.serverless/
+
+# Exclude custom AWS processing and config files
+*.kiro
+.samconfig
+# Uncomment the line below if you want to allow generic samconfig.toml but ignore local variations
+# samconfig.toml.local
+
+# === Python Core ===
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# === Python Environments & Dependencies ===
+# Distribution / packaging
+bin/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# === Testing & Quality Assurance ===
+.cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+
+# === IDEs & System Files ===
+# JetBrains (PyCharm)
+.idea/
+# VS Code
+.vscode/
+# OS generated
+.DS_Store
+Thumbs.db
