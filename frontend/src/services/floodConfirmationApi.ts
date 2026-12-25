@@ -16,8 +16,8 @@ interface FloodConfirmationParams {
   districtId: string;
   hourBucket: string;
   response: "yes" | "no";
-  /** Optional subscriber ID — defaults to "anonymous-web-user" for non-authenticated users */
-  subscriberId?: string;
+  /** Authenticated subscriber email used for backend deduplication and tracking. */
+  subscriberId: string;
 }
 
 /**
@@ -35,7 +35,7 @@ export async function submitFloodConfirmation(
   const url = new URL(CONFIRMATION_API_URL);
   url.searchParams.set("district_id", districtId);
   url.searchParams.set("hour_bucket", hourBucket);
-  url.searchParams.set("subscriber_id", subscriberId || "anonymous-web-user");
+  url.searchParams.set("subscriber_id", subscriberId);
   url.searchParams.set("response", response);
 
   const res = await fetch(url.toString(), {
@@ -46,4 +46,34 @@ export async function submitFloodConfirmation(
   if (!res.ok) {
     throw new Error(`Confirmation API returned ${res.status}`);
   }
+}
+
+/**
+ * Check whether this authenticated subscriber has already responded for an
+ * hourly district bucket. The history endpoint reads the confirmations table
+ * without changing the vote counters.
+ */
+export async function hasFloodConfirmation(params: {
+  districtId: string;
+  hourBucket: string;
+  subscriberId: string;
+}): Promise<boolean> {
+  const { districtId, hourBucket, subscriberId } = params;
+  const url = new URL(CONFIRMATION_API_URL);
+  url.searchParams.set("district_id", districtId);
+  url.searchParams.set("hour_bucket", hourBucket);
+  url.searchParams.set("subscriber_id", subscriberId);
+  url.searchParams.set("action", "check_history");
+
+  const res = await fetch(url.toString(), {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Confirmation history API returned ${res.status}`);
+  }
+
+  const body = (await res.json()) as { responded?: boolean };
+  return body.responded === true;
 }

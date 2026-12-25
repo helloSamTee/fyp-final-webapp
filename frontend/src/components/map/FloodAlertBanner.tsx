@@ -3,15 +3,23 @@ import { AlertTriangle, X, CheckCircle } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 import { useFloodData } from "@/hooks/useFloodData";
 import { useUserDistrict } from "@/hooks/useUserDistrict";
-import { submitFloodConfirmation } from "@/services/floodConfirmationApi";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  hasFloodConfirmation,
+  submitFloodConfirmation,
+} from "@/services/floodConfirmationApi";
 
-type BannerState = "prompt" | "submitting" | "thanked" | "dismissed";
+type BannerState = "checking" | "prompt" | "submitting" | "thanked" | "dismissed";
 
 const STORAGE_KEY_PREFIX = "flood_banner_responded_";
 
 /** Returns a stable key for the current district + hour bucket combination. */
-function getBannerStorageKey(districtId: string, hourBucket: string): string {
-  return `${STORAGE_KEY_PREFIX}${districtId}_${hourBucket}`;
+function getBannerStorageKey(
+  subscriberId: string,
+  districtId: string,
+  hourBucket: string
+): string {
+  return `${STORAGE_KEY_PREFIX}${subscriberId}_${districtId}_${hourBucket}`;
 }
 
 /**
@@ -32,32 +40,85 @@ export function FloodAlertBanner() {
   const { t } = useI18n();
   const { districts, hourBucket } = useFloodData();
   const { userDistrict } = useUserDistrict(districts);
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
-  const [bannerState, setBannerState] = useState<BannerState>("prompt");
+  const [bannerState, setBannerState] = useState<BannerState>("checking");
+  const subscriberId = user?.email ?? "";
+  const districtId = userDistrict?.id ?? "";
+  const historyKey =
+    subscriberId && districtId && hourBucket
+      ? getBannerStorageKey(subscriberId, districtId, hourBucket)
+      : "";
+  const [historyCheckedKey, setHistoryCheckedKey] = useState("");
 
   // Sync with localStorage whenever the district or hour bucket changes.
   // If the user already responded for this district+hour, start as dismissed.
   useEffect(() => {
-    if (!userDistrict || !hourBucket) return;
-    const key = getBannerStorageKey(userDistrict.id, hourBucket);
-    if (localStorage.getItem(key)) {
-      setBannerState("dismissed");
-    } else {
-      setBannerState("prompt");
+    if (isAuthLoading || !isAuthenticated || !historyKey) {
+      return;
     }
-  }, [userDistrict?.id, hourBucket]);
+
+    let cancelled = false;
+    const currentHourBucket = hourBucket ?? "";
+
+    async function checkResponseHistory() {
+      if (localStorage.getItem(historyKey)) {
+        if (!cancelled) {
+          setHistoryCheckedKey(historyKey);
+          setBannerState("dismissed");
+        }
+        return;
+      }
+
+      try {
+        const hasResponded = await hasFloodConfirmation({
+          districtId,
+          hourBucket: currentHourBucket,
+          subscriberId,
+        });
+        if (cancelled) return;
+
+        if (hasResponded) {
+          localStorage.setItem(historyKey, "1");
+          setBannerState("dismissed");
+        } else {
+          setBannerState("prompt");
+        }
+        setHistoryCheckedKey(historyKey);
+      } catch {
+        // Preserve the existing local-only behavior if the history endpoint is unavailable.
+        if (!cancelled) {
+          setBannerState("prompt");
+          setHistoryCheckedKey(historyKey);
+        }
+      }
+    }
+
+    void checkResponseHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    districtId,
+    historyKey,
+    hourBucket,
+    isAuthenticated,
+    isAuthLoading,
+    subscriberId,
+  ]);
 
   const persistResponse = useCallback(
     (districtId: string, bucket: string) => {
-      const key = getBannerStorageKey(districtId, bucket);
+      if (!subscriberId) return;
+      const key = getBannerStorageKey(subscriberId, districtId, bucket);
       localStorage.setItem(key, "1");
     },
-    []
+    [subscriberId]
   );
 
   const handleResponse = useCallback(
     async (response: "yes" | "no") => {
-      if (!userDistrict || !hourBucket) return;
+      if (!userDistrict || !hourBucket || !subscriberId) return;
 
       setBannerState("submitting");
       // Persist immediately so re-renders don't re-show the prompt
@@ -68,6 +129,7 @@ export function FloodAlertBanner() {
           districtId: userDistrict.id,
           hourBucket,
           response,
+          subscriberId,
         });
         setBannerState("thanked");
         // Auto-dismiss after 4 seconds
@@ -78,7 +140,7 @@ export function FloodAlertBanner() {
         setTimeout(() => setBannerState("dismissed"), 4000);
       }
     },
-    [userDistrict, hourBucket, persistResponse]
+    [userDistrict, hourBucket, persistResponse, subscriberId]
   );
 
   const handleDismiss = useCallback(() => {
@@ -89,9 +151,12 @@ export function FloodAlertBanner() {
   }, [userDistrict, hourBucket, persistResponse]);
 
   // Don't show if:
+  // - Authentication is still loading or the user is not authenticated
   // - Banner was dismissed
   // - No user district detected
   // - District is "normal" (no alert/flood activity)
+  if (isAuthLoading || !isAuthenticated || !user?.email) return null;
+  if (!historyKey || historyCheckedKey !== historyKey) return null;
   if (bannerState === "dismissed") return null;
   if (!userDistrict) return null;
   if (userDistrict.severity === "normal") return null;
