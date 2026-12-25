@@ -6,12 +6,15 @@
  *
  * Flow:
  * 1. Request Notification permission from the user
- * 2. Subscribe to the browser's PushManager with our VAPID public key
- * 3. Send the PushSubscription object to our backend for storage
+ * 2. Ensure the PWA service worker is registered
+ * 3. Subscribe to the browser's PushManager with our VAPID public key
+ * 4. Send the PushSubscription object to our backend for storage
  */
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
+const PUSH_SERVICE_WORKER_PATH = "/sw-push.js";
+let serviceWorkerRegistrationPromise: Promise<ServiceWorkerRegistration> | null = null;
 
 /**
  * Check if the browser supports push notifications.
@@ -39,6 +42,36 @@ export function getNotificationPermission(): NotificationPermission {
 export async function requestNotificationPermission(): Promise<NotificationPermission> {
   if (!("Notification" in window)) return "denied";
   return Notification.requestPermission();
+}
+
+/**
+ * Ensure the browser has an active service worker registration before we attempt to
+ * subscribe to push messages. VitePWA does not register the generated worker unless
+ * this helper is invoked, so the push manager would otherwise never become ready.
+ */
+async function getOrRegisterServiceWorker(): Promise<ServiceWorkerRegistration> {
+  if (!("serviceWorker" in navigator)) {
+    throw new Error("Service workers are not supported in this browser");
+  }
+
+  if (!serviceWorkerRegistrationPromise) {
+    serviceWorkerRegistrationPromise = (async () => {
+      const existingRegistration = await navigator.serviceWorker.getRegistration();
+      if (existingRegistration) {
+        await navigator.serviceWorker.ready;
+        return existingRegistration;
+      }
+
+      const registration = await navigator.serviceWorker.register(PUSH_SERVICE_WORKER_PATH, {
+        scope: "/",
+      });
+
+      await navigator.serviceWorker.ready;
+      return registration;
+    })();
+  }
+
+  return serviceWorkerRegistrationPromise;
 }
 
 /**
@@ -73,7 +106,7 @@ export async function subscribeToPushNotifications(
   try {
     // Get the service worker registration (with timeout to avoid hanging)
     const registration = await Promise.race([
-      navigator.serviceWorker.ready,
+      getOrRegisterServiceWorker(),
       new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error("Service worker not ready within 10s")), 10000)
       ),
@@ -114,7 +147,7 @@ export async function unsubscribeFromPushNotifications(
   if (!isPushSupported()) return false;
 
   try {
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await getOrRegisterServiceWorker();
     const subscription = await registration.pushManager.getSubscription();
 
     if (subscription) {
@@ -137,7 +170,7 @@ export async function getExistingPushSubscription(): Promise<PushSubscription | 
   if (!isPushSupported()) return null;
 
   try {
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await getOrRegisterServiceWorker();
     return await registration.pushManager.getSubscription();
   } catch {
     return null;

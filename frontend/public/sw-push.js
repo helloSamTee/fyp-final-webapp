@@ -5,6 +5,14 @@
  * It handles incoming push events and notification click interactions.
  */
 
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 // Handle incoming push notifications
 self.addEventListener("push", (event) => {
   if (!event.data) return;
@@ -59,7 +67,7 @@ self.addEventListener("notificationclick", (event) => {
     clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((windowClients) => {
-        // Try to focus an existing window
+        // Try to focus on an existing window
         for (const client of windowClients) {
           if (client.url.includes(self.location.origin) && "focus" in client) {
             client.navigate(url);
