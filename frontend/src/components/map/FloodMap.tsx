@@ -64,7 +64,7 @@ function MapResizeHandler({ trigger }: { trigger: boolean }) {
 export function FloodMap() {
   const { districts } = useFloodData();
   const { layers, onToggle } = useMapLayers();
-  const { data: hourlyStats, fetchedAt: hourlyFetchedAt, loading: hourlyLoading, error: hourlyError } = useHourlyStats();
+  const { data: hourlyStats, loading: hourlyLoading, error: hourlyError } = useHourlyStats();
   const isMobile = useIsMobile();
 
   // Fetch public posts for the past 3 hours (both social media and user reports)
@@ -191,7 +191,6 @@ export function FloodMap() {
           <DistrictHourlyStats
             district={selectedDistrict}
             statsData={hourlyStats}
-            fetchedAt={hourlyFetchedAt}
             loading={hourlyLoading}
             error={hourlyError}
             onReset={handleDistrictReset}

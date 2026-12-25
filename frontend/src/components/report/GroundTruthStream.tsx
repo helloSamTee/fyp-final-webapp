@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from "date-fns";
 import { MapPin, Clock, FileText } from "lucide-react";
 import type { CitizenReport } from "@/lib/types";
 import { REPORT_SEVERITY_COLORS } from "@/lib/constants";
@@ -23,9 +22,11 @@ function truncateDescription(text: string, maxLength: number): string {
 function ReportItem({ report }: { report: CitizenReport }) {
   const { t } = useI18n();
   const severityColor = REPORT_SEVERITY_COLORS[report.severity];
-  const relativeTime = formatDistanceToNow(new Date(report.timestamp), {
-    addSuffix: true,
-  });
+  const formatted_time = new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true, 
+      }).format(new Date(report.timestamp));
 
   return (
     <div className="border-b border-border p-3 last:border-b-0">
@@ -63,7 +64,7 @@ function ReportItem({ report }: { report: CitizenReport }) {
       {/* Footer: timestamp */}
       <div className="flex items-center gap-1 text-xs text-muted-foreground">
         <Clock className="size-3" />
-        <time dateTime={report.timestamp}>{relativeTime}</time>
+        <time dateTime={report.timestamp}>{formatted_time}</time>
       </div>
     </div>
   );

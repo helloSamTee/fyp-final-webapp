@@ -59,7 +59,6 @@ export interface HourlyStatsResponse {
 
 interface UseHourlyStatsReturn {
   data: HourlyStatsResponse | null;
-  fetchedAt: Date | null;
   loading: boolean;
   error: string | null;
   /** Whether the WebSocket is connected for real-time updates */
@@ -102,7 +101,6 @@ async function fetchWithRetry(url: string, retries = MAX_RETRIES): Promise<Respo
  */
 export function useHourlyStats(): UseHourlyStatsReturn {
   const [data, setData] = useState<HourlyStatsResponse | null>(cachedData);
-  const [fetchedAt, setFetchedAt] = useState<Date | null>(cachedAt);
   const [loading, setLoading] = useState(!isCacheValid());
   const [error, setError] = useState<string | null>(null);
   const isMounted = useRef(true);
@@ -111,7 +109,6 @@ export function useHourlyStats(): UseHourlyStatsReturn {
     // Use cache if valid and not a forced refetch
     if (!bypassCache && isCacheValid()) {
       setData(cachedData);
-      setFetchedAt(cachedAt);
       setLoading(false);
       return;
     }
@@ -132,11 +129,9 @@ export function useHourlyStats(): UseHourlyStatsReturn {
 
       // Update module-level cache
       cachedData = parsed;
-      cachedAt = new Date();
 
       if (isMounted.current) {
         setData(parsed);
-        setFetchedAt(cachedAt);
       }
     } catch (e) {
       if (isMounted.current) {
@@ -172,5 +167,5 @@ export function useHourlyStats(): UseHourlyStatsReturn {
     fetchData(true);
   }, [fetchData]);
 
-  return { data, fetchedAt, loading, error, realtimeConnected, refetch };
+  return { data, loading, error, realtimeConnected, refetch };
 }

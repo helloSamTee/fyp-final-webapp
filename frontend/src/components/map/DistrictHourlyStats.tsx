@@ -25,7 +25,6 @@ import type {
 interface DistrictHourlyStatsProps {
   district: District;
   statsData: HourlyStatsResponse | null;
-  fetchedAt: Date | null;
   loading: boolean;
   error: string | null;
   onReset?: () => void;
@@ -105,7 +104,6 @@ function getWaterLevelStyle(status: string) {
 export function DistrictHourlyStats({
   district,
   statsData,
-  fetchedAt,
   loading,
   error,
   onReset,
@@ -147,14 +145,6 @@ export function DistrictHourlyStats({
   }
 
   const meteo = districtStats.openmeteo;
-  const updatedLabel = fetchedAt
-    ? fetchedAt.toLocaleTimeString("en-MY", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true,
-      })
-    : "";
 
   return (
     <div className="space-y-4 p-4">
@@ -164,11 +154,6 @@ export function DistrictHourlyStats({
           {district.name}, {district.state}
         </h2>
         <div className="flex items-center gap-2">
-          {updatedLabel && (
-            <span className="text-xs text-muted-foreground">
-              Updated {updatedLabel}
-            </span>
-          )}
           {onReset && (
             <Button
               variant="ghost"
