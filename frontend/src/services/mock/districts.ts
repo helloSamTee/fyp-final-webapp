@@ -37,7 +37,7 @@ const DISTRICT_DATA: [string, string, number, number][] = [
   ["Kota Bharu", "Kelantan", 6.044818074653698,102.26800529593284],
   ["Pasir Mas", "Kelantan", 6.01786662487847,102.06653928082999],
   ["Tumpat", "Kelantan", 6.165106260961222,102.16664771699499],
-  ["Pasir Puteh", "Kelantan", 5.838162100851013,102.40801116434594],
+  ["Pasir Putih", "Kelantan", 5.838162100851013,102.40801116434594],
   ["Bachok", "Kelantan", 6.0230474446214775,102.37269251244346],
   ["Tanah Merah", "Kelantan", 5.726464412559665,102.04644759190194],
   ["Machang", "Kelantan", 5.767255277808314,102.2336131278633],
@@ -167,7 +167,7 @@ const DISTRICT_DATA: [string, string, number, number][] = [
   ["Tebedu", "Sarawak", 1.0167, 110.5167],
   ["Asajaya", "Sarawak", 1.560721079185612,110.60496462681209],
   ["Lubok Antu", "Sarawak", 1.2414520615026785,112.01436204182964], // geopackage  
-  ["Matu", "Sarawak", 2.653553868932245,111.68771512949091], // geopackage 
+  // ["Matu", "Sarawak", 2.653553868932245,111.68771512949091], // geopackage 
 
 
   // Selangor (11 districts)

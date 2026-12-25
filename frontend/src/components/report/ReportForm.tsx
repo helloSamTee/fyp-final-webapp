@@ -309,6 +309,9 @@ export function ReportForm({ states, districtsByState, onSubmit, defaultFullName
         setSubmitSuccess(true);
         setFormData(initialFormData);
         setSelectedState("");
+        setErrors({});
+        setLocationError(null);
+        setSubmitError(null);
         userHasTypedName.current = false;
       } else {
         setSubmitError(result.reason || result.error || t("report.error"));
@@ -340,7 +343,7 @@ export function ReportForm({ states, districtsByState, onSubmit, defaultFullName
         <Label htmlFor="fullName">{t("report.fullName")} *</Label>
         <Input
           id="fullName"
-          // value={formData.fullName}
+          value={formData.fullName}
           onChange={(e) => handleFieldChange("fullName", e.target.value)}
           placeholder={t("report.fullNamePlaceholder")}
           aria-invalid={!!errors.fullName}
