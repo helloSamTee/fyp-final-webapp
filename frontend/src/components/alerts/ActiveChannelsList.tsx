@@ -4,6 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trash2, Mail, MapPin } from "lucide-react";
 
+function confirmSubscriptionDeletion(subscription: AlertSubscription): boolean {
+  const location = `${subscription.state} — ${subscription.district}`;
+  return window.confirm(`Delete this alert subscription for ${location}?`);
+}
+
 interface ActiveChannelsListProps {
   subscriptions: AlertSubscription[];
   onDelete: (id: string) => void;
@@ -62,7 +67,11 @@ export function ActiveChannelsList({
             variant="ghost"
             size="icon"
             className="shrink-0 size-8 text-muted-foreground hover:text-destructive"
-            onClick={() => onDelete(sub.subscriptionId)}
+            onClick={() => {
+              if (confirmSubscriptionDeletion(sub)) {
+                onDelete(sub.subscriptionId);
+              }
+            }}
             aria-label={`${t("channels.delete")} ${sub.email}`}
           >
             <Trash2 className="size-4" />

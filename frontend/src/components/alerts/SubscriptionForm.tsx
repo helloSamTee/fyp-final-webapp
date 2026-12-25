@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuth } from "@/hooks/useAuth";
 import { validateSubscriptionForm } from "@/lib/validators";
@@ -59,8 +59,13 @@ export function SubscriptionForm({
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState(false);
 
-  // Use authenticated user's email when available
-  const effectiveEmail = isAuthenticated && user?.email ? user.email : email;
+  useEffect(() => {
+    if (isAuthenticated && user?.email && !email) {
+      setEmail(user.email);
+    }
+  }, [email, isAuthenticated, user?.email]);
+
+  const effectiveEmail = email;
 
   const districts = selectedState
     ? districtsByState[selectedState] ?? []
@@ -129,6 +134,8 @@ export function SubscriptionForm({
     setSelectedDistrict("");
     setThreshold("all");
     setPushEnabled(false);
+    setPushError(null);
+    setSubmitError(false);
     setErrors({});
   }
 

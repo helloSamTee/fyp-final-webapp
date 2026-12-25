@@ -1,11 +1,11 @@
 import { useMemo, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Bell, LogIn } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 import { useFloodData } from "@/hooks/useFloodData";
 import { useAuth } from "@/hooks/useAuth";
 import type { AlertSubscription } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { SubscriptionForm } from "./SubscriptionForm";
 import { ActiveChannelsList } from "./ActiveChannelsList";
 import { subscribeToPushNotifications, unsubscribeFromPushNotifications } from "@/services/pushNotifications";
@@ -219,20 +219,21 @@ export function AlertsPage() {
   // Show sign-in prompt when not authenticated
   if (!isLoading && !isAuthenticated) {
     return (
-      <div className="p-4 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">{t("alerts.title")}</h1>
-          <p className="text-muted-foreground">{t("alerts.subtitle")}</p>
+      <div className="flex flex-col items-center justify-center gap-4 py-24 px-4 text-center">
+        <div className="w-16 h-16 rounded-full bg-teal-50 flex items-center justify-center">
+          <Bell className="w-8 h-8 text-teal-600" />
         </div>
-
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12 space-y-4">
-            <p className="text-muted-foreground text-center">
-              Sign in to manage your flood alert subscriptions. Your subscriptions are saved to your account and synced across devices.
-            </p>
-            <Button onClick={signIn}>Sign in with Google</Button>
-          </CardContent>
-        </Card>
+        <h2 className="text-lg font-semibold text-gray-800">{t("alerts.title")}</h2>
+        <p className="text-sm text-gray-500 max-w-xs">
+          Sign in to manage your flood alert subscriptions. Your subscriptions are saved to your account and synced across devices.
+        </p>
+        <button
+          onClick={signIn}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+        >
+          <LogIn className="w-4 h-4" />
+          Sign in with Google
+        </button>
       </div>
     );
   }
