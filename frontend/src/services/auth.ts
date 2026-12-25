@@ -1,6 +1,8 @@
 import type { AuthResult, AuthUser, CognitoTokens } from "../lib/auth-types";
 import { COGNITO_CONFIG } from "../lib/auth-types";
 
+import { IS_MOCK_MODE } from "./mockMode";
+
 const STORAGE_KEY = "banjir-auth-tokens";
 const PKCE_VERIFIER_KEY = "banjir-pkce-verifier";
 const RETURN_PATH_KEY = "banjir-return-path";
@@ -79,6 +81,9 @@ export async function generatePKCE(): Promise<{
  * Returns an AuthResult indicating success or a specific error if preconditions fail.
  */
 export async function initiateLogin(): Promise<AuthResult> {
+  // Mock mode: skip Cognito entirely; AuthContext signs in with mock tokens.
+  if (IS_MOCK_MODE) return { success: true };
+
   // Check Web Crypto API availability (Requirement 2.5)
   if (!isWebCryptoAvailable()) {
     return {
@@ -132,6 +137,11 @@ export async function initiateLogin(): Promise<AuthResult> {
  * Handle the OAuth2 callback by exchanging the authorization code for tokens.
  */
 export async function handleCallback(code: string): Promise<AuthResult> {
+  if (IS_MOCK_MODE) {
+    persistTokens(createMockTokens());
+    return { success: true };
+  }
+
   const codeVerifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
 
   if (!codeVerifier) {
@@ -218,6 +228,8 @@ export async function handleCallback(code: string): Promise<AuthResult> {
 export async function refreshSession(
   refreshToken: string
 ): Promise<CognitoTokens | null> {
+  if (IS_MOCK_MODE) return createMockTokens();
+
   const tokenUrl = `https://${COGNITO_CONFIG.hostedUiDomain}/oauth2/token`;
 
   const body = new URLSearchParams({
@@ -261,6 +273,8 @@ export async function refreshSession(
  */
 export function signOut(): void {
   clearTokens();
+  if (IS_MOCK_MODE) return; // no Cognito logout redirect in mock mode
+
 
   const params = new URLSearchParams({
     client_id: COGNITO_CONFIG.clientId,
@@ -371,4 +385,24 @@ export function persistTokens(tokens: CognitoTokens): void {
  */
 export function clearTokens(): void {
   localStorage.removeItem(STORAGE_KEY);
+}
+
+/**
+ * Build a fake, unsigned token set for the mock user. Only used when
+ * VITE_USE_MOCK=true; it is never sent to any server.
+ */
+export function createMockTokens(): CognitoTokens {
+  const b64url = (obj: object) =>
+    btoa(JSON.stringify(obj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const idToken = `${b64url({ alg: "none" })}.${b64url({
+    sub: "mock-user-001",
+    email: "mock.user@example.com",
+    name: "Mock User",
+  })}.mock`;
+  return {
+    accessToken: "mock-access-token",
+    idToken,
+    refreshToken: "mock-refresh-token",
+    expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+  };
 }

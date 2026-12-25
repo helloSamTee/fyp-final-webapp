@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Alert } from "@/components/ui/alert";
 import { CheckCircle2, MapPin, Loader2 } from "lucide-react";
+import { IS_MOCK_MODE } from "@/services/mockMode";
 import { CameraCapture } from "./CameraCapture";
 
 interface ReportSubmitResult {
@@ -76,6 +77,7 @@ async function reverseGeocode(lat: number, lon: number): Promise<{
   district: string;
   landmark: string;
 } | null> {
+  if (IS_MOCK_MODE) return null; // no external calls in mock mode
   try {
     const response = await fetch(
       `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&accept-language=en`,
@@ -109,6 +111,7 @@ async function reverseGeocode(lat: number, lon: number): Promise<{
  * Used when the user manually enters a landmark.
  */
 async function forwardGeocode(query: string): Promise<{ lat: number; lon: number } | null> {
+  if (IS_MOCK_MODE) return null; // no external calls in mock mode
   try {
     const response = await fetch(
       `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&accept-language=en`,

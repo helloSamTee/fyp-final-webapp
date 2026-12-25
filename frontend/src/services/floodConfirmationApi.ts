@@ -9,6 +9,9 @@
  * letting nearby users verify or deny flooding conditions in real time.
  */
 
+import { IS_MOCK_MODE } from "@/services/mockMode";
+import { simulateDelay } from "./mock/helpers";
+
 const CONFIRMATION_API_URL = import.meta.env.VITE_CONFIRMATION_API_URL
   || "https://r4lofd5rw0.execute-api.us-east-1.amazonaws.com/Stage/confirm";
 
@@ -31,6 +34,10 @@ export async function submitFloodConfirmation(
   params: FloodConfirmationParams
 ): Promise<void> {
   const { districtId, hourBucket, response, subscriberId } = params;
+  if (IS_MOCK_MODE) {
+    await simulateDelay(200, 500);
+    return;
+  }
 
   const url = new URL(CONFIRMATION_API_URL);
   url.searchParams.set("district_id", districtId);
@@ -58,6 +65,7 @@ export async function hasFloodConfirmation(params: {
   hourBucket: string;
   subscriberId: string;
 }): Promise<boolean> {
+  if (IS_MOCK_MODE) return false;
   const { districtId, hourBucket, subscriberId } = params;
   const url = new URL(CONFIRMATION_API_URL);
   url.searchParams.set("district_id", districtId);

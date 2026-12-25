@@ -9,6 +9,9 @@
  * Response: { reply: string }
  */
 
+import { IS_MOCK_MODE } from "@/services/mockMode";
+import { mockChatReply } from "./mock/backend";
+
 const CHATBOT_API_URL = import.meta.env.VITE_CHATBOT_API_URL || "";
 
 export interface ChatbotResponse {
@@ -36,6 +39,7 @@ export async function sendChatMessage(
   message: string,
   idToken: string
 ): Promise<ChatbotResponse> {
+  if (IS_MOCK_MODE) return mockChatReply(message);
   const response = await fetch(`${CHATBOT_API_URL}/chat`, {
     method: "POST",
     headers: {

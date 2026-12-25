@@ -55,7 +55,7 @@ function formatCollectedAt(timestamp: string): string {
 // --- Resolve image URL ---
 function resolveImageUrl(url: string | null | undefined): string | null {
   if (!url) return null;
-  return url.startsWith("http")
+  return /^(https?:|data:)/.test(url)
     ? url
     : `https://floodfyp-user-reports.s3.amazonaws.com/${url}`;
 }

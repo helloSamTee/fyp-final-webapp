@@ -71,3 +71,27 @@ export default defineConfig([
   },
 ])
 ```
+
+## Mock mode
+
+Mock mode lets you explore the whole UI with generated sample data. When it is on, the app sends no requests to any backend service (REST APIs, WebSocket, Cognito, push registration, S3 uploads, geocoding).
+
+Run it from `frontend/`:
+
+```bash
+npm install
+npm run dev:mock
+```
+
+`dev:mock` starts Vite with `--mode mock`, which loads `frontend/.env.mock` (`VITE_USE_MOCK=true`). You can also set `VITE_USE_MOCK=true` in `.env` or `.env.local` and use `npm run dev`; restart the dev server after changing env values. For a production build use `npx vite build --mode mock`.
+
+What to expect:
+
+- An amber "MOCK MODE" banner appears under the header.
+- Data is random and regenerated on each load. Real-time (WebSocket) updates are off.
+- "Sign in" logs you in instantly as a fake user, with no Cognito redirect.
+- Reports, alert subscriptions and flood confirmations are accepted but kept only in memory or the page, and are never saved.
+- The chatbot returns a fixed placeholder reply.
+- Map tiles still load from OpenStreetMap, because the map needs them.
+
+Set `VITE_USE_MOCK=false` (or use `npm run dev`) to use the live backend. Each API module under `frontend/src/services/` checks `IS_MOCK_MODE` (`services/mockMode.ts`) and falls back to the generators in `frontend/src/services/mock/`.

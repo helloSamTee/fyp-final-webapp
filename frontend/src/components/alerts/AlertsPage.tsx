@@ -8,6 +8,7 @@ import type { AlertSubscription } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { SubscriptionForm } from "./SubscriptionForm";
 import { ActiveChannelsList } from "./ActiveChannelsList";
+import { IS_MOCK_MODE } from "@/services/mockMode";
 import { subscribeToPushNotifications, unsubscribeFromPushNotifications } from "@/services/pushNotifications";
 
 const ALERT_API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
@@ -48,6 +49,8 @@ export function AlertsPage() {
       return;
     }
 
+    // Mock mode: subscriptions live in local state only, no server fetch
+    if (IS_MOCK_MODE) return;
     let cancelled = false;
 
     async function fetchServerSubscriptions() {
@@ -127,6 +130,10 @@ export function AlertsPage() {
       createdAt: new Date().toISOString(),
     };
 
+    if (IS_MOCK_MODE) {
+      setSubscriptions((prev) => [...prev, newSubscription]);
+      return { success: true };
+    }
     try {
       const token = await getIdToken();
       if (!token) {
@@ -176,6 +183,10 @@ export function AlertsPage() {
 
   const handleDelete = useCallback(
     async (id: string) => {
+      if (IS_MOCK_MODE) {
+        setSubscriptions((prev) => prev.filter((sub) => sub.subscriptionId !== id));
+        return;
+      }
       try {
         const token = await getIdToken();
         if (!token) {

@@ -23,7 +23,9 @@ import {
   initiateLogin,
   handleCallback as authHandleCallback,
   signOut as authSignOut,
+  createMockTokens,
 } from "@/services/auth";
+import { IS_MOCK_MODE } from "@/services/mockMode";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -243,12 +245,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    */
   const signIn = useCallback(() => {
     setSignInError(null);
+    if (IS_MOCK_MODE) {
+      // Mock mode: sign in instantly as a fake user, no Cognito redirect
+      const tokens = createMockTokens();
+      persistTokens(tokens);
+      setAuthState({ status: "authenticated", user: decodeIdToken(tokens.idToken), tokens });
+      scheduleProactiveRefresh(tokens);
+      return;
+    }
     void initiateLogin().then((result) => {
       if (result.success === false) {
         setSignInError(result.error);
       }
     });
-  }, []);
+  }, [scheduleProactiveRefresh]);
 
   /**
    * Sign out: clear tokens and redirect to Cognito logout (Req 6.1-6.4)

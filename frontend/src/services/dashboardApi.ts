@@ -1,5 +1,8 @@
 import type { DashboardVisualizationResponse, OpenMeteoReading } from "@/lib/types";
 
+import { IS_MOCK_MODE } from "@/services/mockMode";
+import { mockVisualization } from "./mock/backend";
+
 const API_BASE_URL = import.meta.env.VITE_DASHBOARD_API_URL;
 
 /**
@@ -26,6 +29,7 @@ function mapOpenMeteoReading(raw: Record<string, unknown>): OpenMeteoReading {
 export async function getVisualizationData(
   districtId: string
 ): Promise<DashboardVisualizationResponse> {
+  if (IS_MOCK_MODE) return mockVisualization(districtId);
   const url = new URL(`${API_BASE_URL}/visualisation`);
   url.searchParams.set("district_id", districtId);
 

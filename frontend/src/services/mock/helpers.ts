@@ -123,9 +123,14 @@ export function randomPhoneNumber(): string {
 }
 
 /**
- * Generates a random placeholder image URL.
+ * Generates a placeholder image as an inline SVG data URI (no network request).
  */
 export function randomImageUrl(width = 640, height = 480): string {
-  const id = randomInt(1, 1000);
-  return `https://picsum.photos/seed/${id}/${width}/${height}`;
+  const hue = randomInt(180, 220);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<rect width="100%" height="100%" fill="hsl(${hue},40%,75%)"/>` +
+    `<text x="50%" y="50%" font-family="sans-serif" font-size="${Math.round(width / 16)}" fill="hsl(${hue},40%,30%)" text-anchor="middle" dominant-baseline="middle">Mock image</text>` +
+    `</svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

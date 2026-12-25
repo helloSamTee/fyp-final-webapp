@@ -12,6 +12,8 @@
  */
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
+import { IS_MOCK_MODE } from "@/services/mockMode";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
 const PUSH_SERVICE_WORKER_PATH = "/sw-push.js";
 let serviceWorkerRegistrationPromise: Promise<ServiceWorkerRegistration> | null = null;
@@ -86,6 +88,7 @@ export async function subscribeToPushNotifications(
   districtId: string,
   threshold: string,
 ): Promise<PushSubscription | null> {
+  if (IS_MOCK_MODE) return null;
   if (!isPushSupported()) {
     console.warn("[Push] Push notifications not supported in this browser");
     return null;
@@ -144,6 +147,7 @@ export async function unsubscribeFromPushNotifications(
   authToken: string,
   districtId: string
 ): Promise<boolean> {
+  if (IS_MOCK_MODE) return true;
   if (!isPushSupported()) return false;
 
   try {

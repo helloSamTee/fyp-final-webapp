@@ -35,7 +35,7 @@ export function ReportPage() {
       landmark: post.landmark || "",
       description: post.description || "",
       imageFileKey: post.imageUrl
-        ? post.imageUrl.startsWith("http")
+        ? /^(https?:|data:)/.test(post.imageUrl)
           ? post.imageUrl
           : `https://floodfyp-user-reports.s3.amazonaws.com/${post.imageUrl}`
         : undefined,

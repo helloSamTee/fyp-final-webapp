@@ -1,4 +1,5 @@
 import type { ApiResult } from "@/lib/types";
+import { IS_MOCK_MODE } from "@/services/mockMode";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
@@ -13,6 +14,12 @@ export async function apiRequest<T>(
   options: RequestOptions = {}
 ): Promise<ApiResult<T>> {
   const { method = "GET", body, timeout = 15000 } = options;
+  if (IS_MOCK_MODE) {
+    return {
+      success: false,
+      error: { code: "MOCK_MODE", message: "Backend API is disabled in mock mode" },
+    };
+  }
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 

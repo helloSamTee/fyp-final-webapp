@@ -27,6 +27,8 @@ export interface RealtimeMessage {
 
 type MessageHandler = (message: RealtimeMessage) => void;
 
+import { IS_MOCK_MODE } from "@/services/mockMode";
+
 const WS_URL = import.meta.env.VITE_WEBSOCKET_URL as string | undefined;
 
 // Reconnection config
@@ -54,6 +56,7 @@ class WebSocketService {
    * Optionally filter by district_id (pass null for all districts).
    */
   connect(districtId?: string | null): void {
+    if (IS_MOCK_MODE) return; // no real-time connection in mock mode
     if (!WS_URL) {
       console.warn("[WebSocket] VITE_WEBSOCKET_URL not configured, skipping connection");
       return;

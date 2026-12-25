@@ -1,5 +1,8 @@
 import type { SocialPost, CameraFeed } from "@/lib/types";
 
+import { IS_MOCK_MODE } from "@/services/mockMode";
+import { mockPublicPosts } from "./mock/backend";
+
 const API_BASE_URL = import.meta.env.VITE_DASHBOARD_API_URL;
 
 // --- Types for API response ---
@@ -100,6 +103,12 @@ export async function fetchPublicPosts(params: {
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
+  if (IS_MOCK_MODE) {
+    const mock = await mockPublicPosts(params);
+    setCache(cacheKey, mock);
+    return mock;
+  }
+
   // Build URL with query parameters
   let url = `${API_BASE_URL}/public-posts?hour=${params.hour}`;
   if (params.publicSource) {
@@ -175,7 +184,7 @@ function resolveCoordinates(post: PublicPostRaw): { lat: number; lng: number } |
 function resolveImageUrl(post: PublicPostRaw): string | null {
   const raw = post.imageUrl || post.imageFileKey;
   if (!raw) return null;
-  return raw.startsWith("http")
+  return /^(https?:|data:)/.test(raw)
     ? raw
     : `https://floodfyp-user-reports.s3.amazonaws.com/${raw}`;
 }

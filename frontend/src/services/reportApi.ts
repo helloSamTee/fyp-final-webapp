@@ -1,5 +1,8 @@
 import type { CitizenReport, ReportFormData } from "@/lib/types";
 
+import { IS_MOCK_MODE } from "@/services/mockMode";
+import * as mockReports from "./mock/reports";
+
 const REPORT_API_BASE_URL = import.meta.env.VITE_REPORT_API_BASE_URL || "";
 
 /**
@@ -54,6 +57,10 @@ export interface ReportSubmitResult {
  * If an image is attached, uploads it to S3 first via presigned URL.
  */
 export async function submitReport(data: ReportFormData): Promise<ReportSubmitResult> {
+  if (IS_MOCK_MODE) {
+    const result = await mockReports.submitReport(data);
+    return { success: result.success, reportId: `mock-${Date.now()}` };
+  }
   try {
     let imageFileKey: string | undefined;
 
@@ -116,6 +123,7 @@ export async function submitReport(data: ReportFormData): Promise<ReportSubmitRe
  * Fetch all recent citizen reports from the API.
  */
 export async function getCitizenReports(): Promise<CitizenReport[]> {
+  if (IS_MOCK_MODE) return mockReports.getCitizenReports();
   try {
     const response = await fetch(`${REPORT_API_BASE_URL}/reports`, {
       method: "GET",

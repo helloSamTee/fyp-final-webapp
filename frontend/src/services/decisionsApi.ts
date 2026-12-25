@@ -1,5 +1,8 @@
 import type { FloodDecision, DecisionsCurrentResponse, DecisionsHistoryResponse } from "@/lib/types";
 
+import { IS_MOCK_MODE } from "@/services/mockMode";
+import { mockCurrentDecisions, mockDecisionHistory } from "./mock/backend";
+
 const DECISIONS_API_URL = "https://r4lofd5rw0.execute-api.us-east-1.amazonaws.com/Stage/decisions";
 
 /**
@@ -23,6 +26,7 @@ interface RawCurrentResponse {
  * `bedrock_analysis` from `summaries` into each decision object.
  */
 export async function getCurrentDecisions(hourBucket?: string): Promise<DecisionsCurrentResponse> {
+  if (IS_MOCK_MODE) return mockCurrentDecisions();
   const url = new URL(DECISIONS_API_URL);
   url.searchParams.set("mode", "current");
   if (hourBucket) {
@@ -81,6 +85,7 @@ export async function getDecisionHistory(
   districtId?: string,
   days: number = 30
 ): Promise<DecisionsHistoryResponse> {
+  if (IS_MOCK_MODE) return mockDecisionHistory(districtId, days);
   const url = new URL(DECISIONS_API_URL);
   url.searchParams.set("mode", "history");
   url.searchParams.set("days", String(days));

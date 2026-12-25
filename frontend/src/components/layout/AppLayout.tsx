@@ -5,6 +5,7 @@ import { TabNavigation } from "./TabNavigation";
 import { Footer } from "./Footer";
 import { useFloodData } from "@/hooks/useFloodData";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { IS_MOCK_MODE } from "@/services/mockMode";
 
 export function AppLayout() {
   const { statusSummary} = useFloodData();
@@ -17,6 +18,14 @@ export function AppLayout() {
 
       {/* Spacer for fixed header height — compact on mobile, taller on desktop */}
       <div className={`pt-12 md:pt-16 ${isMobile ? "pb-16" : ""} flex flex-1 flex-col`}>
+        {IS_MOCK_MODE && (
+          <div
+            role="status"
+            className="w-full bg-amber-400 text-amber-950 text-center text-xs md:text-sm font-semibold py-1.5 px-3"
+          >
+            MOCK MODE: showing sample data, no backend API calls are made.
+          </div>
+        )}
         {/* Desktop tab navigation (below header) */}
         <TabNavigation />
 

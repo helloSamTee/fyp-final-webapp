@@ -1,11 +1,11 @@
 import { mockDataService } from "./mock";
 import type { MockDataService } from "./mock";
+import { IS_MOCK_MODE } from "@/services/mockMode";
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
-
+export { IS_MOCK_MODE };
 export type DataService = MockDataService;
 
-export const dataService: DataService = USE_MOCK
-  ? mockDataService
-  : mockDataService;
-// Replace second mockDataService with liveDataService when backend is ready
+// Every backend-facing module (decisionsApi, reportApi, auth, websocket, ...)
+// checks IS_MOCK_MODE itself and falls back to services/mock.
+// Replace with liveDataService here once the backend data service exists.
+export const dataService: DataService = mockDataService;

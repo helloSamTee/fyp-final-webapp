@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRealtimeUpdates } from "@/hooks/useRealtimeUpdates";
+import { IS_MOCK_MODE } from "@/services/mockMode";
+import { mockHourlyStats } from "@/services/mock/backend";
 
 const HOURLY_STATS_URL = `${import.meta.env.VITE_DASHBOARD_API_URL}/hourlystats`;
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
@@ -116,6 +118,13 @@ export function useHourlyStats(): UseHourlyStatsReturn {
     setLoading(true);
     setError(null);
     try {
+      if (IS_MOCK_MODE) {
+        const mock = await mockHourlyStats();
+        cachedData = mock;
+        cachedAt = new Date();
+        if (isMounted.current) setData(mock);
+        return;
+      }
       if (!HOURLY_STATS_URL) {
         throw new Error("Hourly stats API URL not configured");
       }
