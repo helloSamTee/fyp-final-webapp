@@ -39,7 +39,7 @@ export function ReportPage() {
           ? post.imageUrl
           : `https://floodfyp-user-reports.s3.amazonaws.com/${post.imageUrl}`
         : undefined,
-      timestamp: post.timestamp || post.created_at || new Date().toISOString(),
+      timestamp: post.timestamp || post.created_at || "",
       verified: post.moderation?.isFloodRelated === 1,
     }));
   }, [recentUserReports]);

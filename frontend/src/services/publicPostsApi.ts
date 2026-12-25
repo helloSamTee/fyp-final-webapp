@@ -213,6 +213,7 @@ export function toUserReportCameraFeeds(raw: PublicPostRaw[]): CameraFeed[] {
       const imageUrl = resolveImageUrl(post);
       return {
         id: post.id || `${post.district}_${post.timestamp}`,
+        timestamp: post.timestamp,
         locationName: post.landmark || post.district || "User Report",
         latitude: coords.lat,
         longitude: coords.lng,

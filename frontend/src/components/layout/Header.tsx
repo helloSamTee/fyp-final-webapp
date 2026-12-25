@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { Shield, Globe, Clock } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
 import { useFloodData } from "@/hooks/useFloodData";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuth } from "@/hooks/useAuth";
 import type { SeverityLevel } from "@/lib/types";
 
 function formatLastSynced(isoString: string): string {
-  if (!isoString) return "—";
+  if (!isoString) return "--:--";
   try {
-    return formatDistanceToNow(new Date(isoString), { addSuffix: true });
-  } catch {
-    return "—";
-  }
+    const date = new Date(isoString);
+      return new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true, 
+      }).format(date);
+    } catch (error) {
+      return "--:--";
+    }
 }
 
 function getThreatLevelLabel(level: SeverityLevel): string {

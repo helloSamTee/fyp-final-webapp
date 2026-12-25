@@ -14,6 +14,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import type { PublicPostRaw } from "@/services/publicPostsApi";
+import type { TimePeriod } from "@/lib/types";
+import { filterByTimePeriod } from "@/hooks/useDashboardData";
 
 // --- Props ---
 interface PublicPostsSectionProps {
@@ -21,6 +23,7 @@ interface PublicPostsSectionProps {
   userReports: PublicPostRaw[];
   loading: boolean;
   error: string | null;
+  timePeriod: TimePeriod;
 }
 
 // --- Severity badge color ---
@@ -241,7 +244,24 @@ export function PublicPostsSection({
   userReports,
   loading,
   error,
+  timePeriod,
 }: PublicPostsSectionProps) {
+  const filteredSocialPosts = filterByTimePeriod(
+    socialPosts.map((post) => ({
+      ...post,
+      timestamp: post.created_at || post.timestamp || new Date().toISOString(),
+    })),
+    timePeriod
+  );
+
+  const filteredUserReports = filterByTimePeriod(
+    userReports.map((report) => ({
+      ...report,
+      timestamp: report.timestamp || report.created_at || new Date().toISOString(),
+    })),
+    timePeriod
+  );
+
   return (
     <Card>
       <CardHeader className="border-b">
@@ -272,23 +292,23 @@ export function PublicPostsSection({
             <TabsList className="w-full rounded-none border-b">
               <TabsTrigger value="user_reports" className="flex-1 gap-1.5">
                 <MapPin className="size-3.5" />
-                User Reports ({userReports.length})
+                User Reports ({filteredUserReports.length})
               </TabsTrigger>
               <TabsTrigger value="social_media" className="flex-1 gap-1.5">
                 <MessageCircle className="size-3.5" />
-                Social Media ({socialPosts.length})
+                Social Media ({filteredSocialPosts.length})
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="user_reports" className="mt-0">
-              {userReports.length === 0 ? (
+              {filteredUserReports.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                   <MapPin className="size-8 mb-2 opacity-50" />
                   <p className="text-sm">No user reports found</p>
                 </div>
               ) : (
                 <div className="max-h-[600px] overflow-y-auto">
-                  {userReports.map((report) => (
+                  {filteredUserReports.map((report) => (
                     <UserReportCard key={report.id} report={report} />
                   ))}
                 </div>
@@ -296,14 +316,14 @@ export function PublicPostsSection({
             </TabsContent>
 
             <TabsContent value="social_media" className="mt-0">
-              {socialPosts.length === 0 ? (
+              {filteredSocialPosts.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                   <MessageCircle className="size-8 mb-2 opacity-50" />
                   <p className="text-sm">No social media posts found</p>
                 </div>
               ) : (
                 <div className="max-h-[600px] overflow-y-auto">
-                  {socialPosts.map((post) => (
+                  {filteredSocialPosts.map((post) => (
                     <SocialPostCard key={post.post_id || post.id} post={post} />
                   ))}
                 </div>

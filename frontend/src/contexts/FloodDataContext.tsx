@@ -75,7 +75,7 @@ export function FloodDataProvider({ children }: { children: ReactNode }) {
           }
         }
       }
-      setLastSynced(latestCreatedAt || new Date().toISOString());
+      setLastSynced(latestCreatedAt);
     } catch {
       setError("Unable to load flood data. Please try again.");
     } finally {

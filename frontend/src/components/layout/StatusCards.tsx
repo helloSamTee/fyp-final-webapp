@@ -1,4 +1,4 @@
-import { AlertTriangle, AlertCircle, Shield, Clock, Info } from "lucide-react";
+import { AlertTriangle, AlertCircle, Shield, Info } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 import type { StatusSummary } from "@/lib/types";
 import {
@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 
 export interface StatusCardsProps {
   summary: StatusSummary;
-  hourBucket?: string | null;
 }
 
 const STATUS_ITEMS = [
@@ -40,24 +39,7 @@ const STATUS_ITEMS = [
   },
 ] as const;
 
-function formatHourBucket(bucket: string | null | undefined): string {
-  if (!bucket) return "";
-  try {
-    // Format "2026-07-08T14" → "Jul 8, 2:00 PM"
-    const date = new Date(bucket + ":00:00");
-    return date.toLocaleString("en-MY", {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-  } catch {
-    return bucket;
-  }
-}
-
-export function StatusCards({ summary, hourBucket }: StatusCardsProps) {
+export function StatusCards({ summary }: StatusCardsProps) {
   const { t } = useI18n();
 
   return (
@@ -126,14 +108,6 @@ export function StatusCards({ summary, hourBucket }: StatusCardsProps) {
           </DialogContent>
         </Dialog>
       </div>
-
-      {/* Hour bucket indicator */}
-      {hourBucket && (
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="h-3 w-3" />
-          <span>{formatHourBucket(hourBucket)}</span>
-        </div>
-      )}
     </div>
   );
 }

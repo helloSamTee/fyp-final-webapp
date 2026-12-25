@@ -7,7 +7,7 @@ import { useFloodData } from "@/hooks/useFloodData";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export function AppLayout() {
-  const { statusSummary, hourBucket } = useFloodData();
+  const { statusSummary} = useFloodData();
   const isMobile = useIsMobile();
 
   return (
@@ -22,7 +22,7 @@ export function AppLayout() {
 
         {/* Status cards */}
         <div className={`max-w-7xl mx-auto w-full ${isMobile ? "pt-8" : ""}`}>
-          <StatusCards summary={statusSummary} hourBucket={hourBucket} />
+          <StatusCards summary={statusSummary} />
         </div>
         
 

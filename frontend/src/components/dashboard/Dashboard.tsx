@@ -143,6 +143,7 @@ export function Dashboard() {
             userReports={userReports}
             loading={postsLoading}
             error={postsError}
+            timePeriod={timePeriod}
           />
         </div>
       )}
