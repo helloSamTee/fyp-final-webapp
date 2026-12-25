@@ -14,6 +14,7 @@ export const en: Translations = {
   "nav.dashboard": "Dashboard",
   "nav.report": "Report",
   "nav.alerts": "Alerts",
+  "nav.chatbot": "Assistant",
 
   // Status Cards
   "status.confirmed": "Confirmed Flood",
@@ -217,6 +218,23 @@ export const en: Translations = {
   "footer.googleFloodHub": "Google Flood Hub",
   "footer.openMeteo": "Open-Meteo",
   "footer.disclaimer": "Disclaimer: This application is developed as a Final Year Project (FYP) for academic purposes only. It is not an official government service. Data is aggregated from third-party sources and may not reflect real-time conditions. Do not rely solely on this application for flood safety decisions.",
+
+  // Chatbot Page
+  "chatbot.title": "Flood Assistant",
+  "chatbot.subtitle": "Ask me about flood status, forecasts, or your alert subscriptions.",
+  "chatbot.placeholder": "Ask about flood status, forecasts, subscriptions...",
+  "chatbot.send": "Send",
+  "chatbot.signInRequired": "Please sign in to use the flood assistant.",
+  "chatbot.signIn": "Sign In",
+  "chatbot.thinking": "Thinking...",
+  "chatbot.error": "Something went wrong. Please try again.",
+  "chatbot.errorUnauthorized": "Session expired. Please sign in again.",
+  "chatbot.greeting": "Hi! I'm your Banjir Intelligence assistant. I can help you check flood status, view forecasts, and manage your alert subscriptions. How can I help you today?",
+  "chatbot.suggestedQuestions": "Suggested questions",
+  "chatbot.suggestion.currentStatus": "What's flooding right now?",
+  "chatbot.suggestion.klangForecast": "What's the forecast for Klang?",
+  "chatbot.suggestion.mySubscriptions": "Show my alert subscriptions",
+  "chatbot.suggestion.subscribePJ": "Subscribe me to alerts for Petaling Jaya",
 
   // 404 Page
   "notFound.title": "Page Not Found",

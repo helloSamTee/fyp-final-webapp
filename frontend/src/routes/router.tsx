@@ -4,6 +4,7 @@ import { FloodMap } from "@/components/map/FloodMap";
 import { Dashboard } from "@/components/dashboard/Dashboard";
 import { ReportPage } from "@/components/report/ReportPage";
 import { AlertsPage } from "@/components/alerts/AlertsPage";
+import { ChatbotPage } from "@/components/chatbot/ChatbotPage";
 import { NotFoundPage } from "@/components/layout/NotFoundPage";
 import { AuthCallbackPage } from "@/components/auth/AuthCallbackPage";
 
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
           { path: "dashboard", element: <Dashboard /> },
           { path: "report", element: <ReportPage /> },
           { path: "alerts", element: <AlertsPage /> },
+          { path: "chatbot", element: <ChatbotPage /> },
           { path: "*", element: <NotFoundPage /> },
         ],
       },

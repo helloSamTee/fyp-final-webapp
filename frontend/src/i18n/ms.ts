@@ -14,6 +14,7 @@ export const ms: Translations = {
   "nav.dashboard": "Papan Pemuka",
   "nav.report": "Laporan",
   "nav.alerts": "Amaran",
+  "nav.chatbot": "Pembantu",
 
   // Status Cards
   "status.confirmed": "Banjir Disahkan",
@@ -217,6 +218,23 @@ export const ms: Translations = {
   "footer.googleFloodHub": "Google Flood Hub",
   "footer.openMeteo": "Open-Meteo",
   "footer.disclaimer": "Penafian: Aplikasi ini dibangunkan sebagai Projek Tahun Akhir (FYP) untuk tujuan akademik sahaja. Ia bukan perkhidmatan rasmi kerajaan. Data dikumpul daripada sumber pihak ketiga dan mungkin tidak menggambarkan keadaan masa nyata. Jangan bergantung sepenuhnya pada aplikasi ini untuk keputusan keselamatan banjir.",
+
+  // Chatbot Page
+  "chatbot.title": "Pembantu Banjir",
+  "chatbot.subtitle": "Tanya saya tentang status banjir, ramalan, atau langganan amaran anda.",
+  "chatbot.placeholder": "Tanya tentang status banjir, ramalan, langganan...",
+  "chatbot.send": "Hantar",
+  "chatbot.signInRequired": "Sila log masuk untuk menggunakan pembantu banjir.",
+  "chatbot.signIn": "Log Masuk",
+  "chatbot.thinking": "Sedang berfikir...",
+  "chatbot.error": "Ralat berlaku. Sila cuba lagi.",
+  "chatbot.errorUnauthorized": "Sesi tamat. Sila log masuk semula.",
+  "chatbot.greeting": "Hai! Saya pembantu Banjir Intelligence anda. Saya boleh membantu anda semak status banjir, lihat ramalan, dan urus langganan amaran anda. Apa yang boleh saya bantu hari ini?",
+  "chatbot.suggestedQuestions": "Soalan cadangan",
+  "chatbot.suggestion.currentStatus": "Apa yang sedang banjir sekarang?",
+  "chatbot.suggestion.klangForecast": "Apakah ramalan untuk Klang?",
+  "chatbot.suggestion.mySubscriptions": "Tunjukkan langganan amaran saya",
+  "chatbot.suggestion.subscribePJ": "Langgankan saya kepada amaran untuk Petaling Jaya",
 
   // 404 Page
   "notFound.title": "Halaman Tidak Ditemui",

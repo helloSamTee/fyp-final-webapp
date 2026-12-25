@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Map, BarChart3, FileText, Bell } from "lucide-react";
+import { Map, BarChart3, FileText, Bell, Bot } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useI18n } from "@/hooks/useI18n";
 import { ROUTES } from "@/lib/constants";
@@ -10,6 +10,7 @@ const tabs = [
   { path: ROUTES.DASHBOARD, labelKey: "nav.dashboard", icon: BarChart3 },
   { path: ROUTES.REPORT, labelKey: "nav.report", icon: FileText },
   { path: ROUTES.ALERTS, labelKey: "nav.alerts", icon: Bell },
+  { path: ROUTES.CHATBOT, labelKey: "nav.chatbot", icon: Bot },
 ] as const;
 
 export function TabNavigation() {
