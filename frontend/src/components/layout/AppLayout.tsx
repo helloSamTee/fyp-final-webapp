@@ -21,7 +21,7 @@ export function AppLayout() {
         {IS_MOCK_MODE && (
           <div
             role="status"
-            className="w-full bg-amber-400 text-amber-950 text-center text-xs md:text-sm font-semibold py-1.5 px-3"
+            className="w-full bg-amber-400 text-amber-950 text-center text-sm font-semibold leading-snug py-3 px-4 md:py-2"
           >
             MOCK MODE: showing sample data, no backend API calls are made.
           </div>
